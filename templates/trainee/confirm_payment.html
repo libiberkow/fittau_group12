@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% from "_macros.html" import difficulty %}
+{% block title %}אישור תשלום{% endblock %}
+{% block page_class %}page-narrow{% endblock %}
+{% block head %}
+<div class="page-head">
+    <div>
+        <h1>ההרשמה הזו בתשלום</h1>
+        <p>כבר נרשמת החודש לשני אימונים מיוחדים בלי תשלום, ולכן על האימון הזה יש תשלום נוסף.</p>
+    </div>
+</div>
+{% endblock %}
+{% block content %}
+<section class="panel">
+    <div class="panel-head">
+        <h2>{{ s.Special_Name }}</h2>
+        {{ difficulty(s.Difficulty) }}
+    </div>
+    <div class="grid grid-3">
+        <div><span class="label">מתי</span><div>{{ s.Session_Date|weekday }}, {{ s.Session_Date|date }}<br><span class="num"><span class="ltr">{{ s.Start_Time|hhmm }}–{{ s.End_Time|hhmm }}</span></span></div></div>
+        <div><span class="label">מאמן/ת</span><div>{{ s.Trainer_F_Name }} {{ s.Trainer_L_Name }}</div></div>
+        <div><span class="label">מקומות פנויים</span><div class="num">{{ s.Free_Spots }} מתוך {{ s.Capacity }}</div></div>
+    </div>
+    <div class="stat" style="margin-top: 24px; background: var(--mist); border: 0">
+        <span class="value">{{ s.Special_Price|money }}</span>
+        <span class="label muted small">התשלום לא מוחזר אם מבטלים את ההרשמה.</span>
+    </div>
+    <form method="post" action="{{ url_for('trainee.register_session') }}" class="form-actions">
+        <input type="hidden" name="session_date" value="{{ s.Session_Date.isoformat() }}">
+        <input type="hidden" name="slot_id" value="{{ s.Slot_ID }}">
+        <input type="hidden" name="confirm_payment" value="1">
+        <button class="btn btn-primary" type="submit">תשלום {{ s.Special_Price|money }} והרשמה</button>
+        <a class="btn btn-outline" href="{{ url_for('trainee.schedule') }}">חזרה ללוח בלי להירשם</a>
+    </form>
+</section>
+{% endblock %}

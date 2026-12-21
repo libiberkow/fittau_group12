@@ -1,0 +1,46 @@
+{# רכיבים שחוזרים בכמה מסכים #}
+
+{# דרגת קושי: 5 פסים עולים, המלאים מסמנים את הדרגה #}
+{% macro difficulty(level) -%}
+    <span class="dots" title="דרגת קושי {{ level }} מתוך 5" aria-label="דרגת קושי {{ level }} מתוך 5">
+        {%- for i in range(1, 6) %}<i class="{{ 'on' if i <= level }}"></i>{% endfor -%}
+    </span>
+{%- endmacro %}
+
+{# מד התפוסה בצד האריח #}
+{% macro meter(s) -%}
+    <div class="meter" aria-hidden="true">
+        <span class="{{ 'full' if s.Free_Spots == 0 }}" style="height: {{ s.Fill_Percent }}%"></span>
+    </div>
+{%- endmacro %}
+
+{# איור סוג האימון בפינת האריח (רק באימון מיוחד) #}
+{% macro tile_art(s) -%}
+    {% if s.Special_Name %}<img class="tile-art" src="{{ art(s.Special_Name) }}" alt="">{% endif %}
+{%- endmacro %}
+
+{# כותרת האימון: שם הסוג המיוחד או "אימון רגיל". icon=True מוסיף איור קטן (בטבלאות) #}
+{% macro session_title(s, icon=False) -%}
+    {% if icon %}<span class="type-cell"><img src="{{ art(s.Special_Name) }}" alt="">{% endif %}
+    {% if s.Special_Name %}
+        <span>{{ s.Special_Name }} {{ difficulty(s.Difficulty) }}</span>
+    {% else %}
+        <span>WOD (אימון רגיל)</span>
+    {% endif %}
+    {% if icon %}</span>{% endif %}
+{%- endmacro %}
+
+{# תגית סטטוס מנוי #}
+{% macro status_badge(status) -%}
+    {% if status == 'active' %}<span class="badge badge-solid">בתוקף</span>
+    {% elif status == 'pending' %}<span class="badge badge-soft">ממתין לאישור</span>
+    {% else %}<span class="badge badge-outline">לא בתוקף</span>{% endif %}
+{%- endmacro %}
+
+{# מצב הרשמה בטבלאות #}
+{% macro registration_badge(r) -%}
+    {% if r.Cancel_Time %}<span class="badge badge-outline">בוטל</span>
+        <div class="muted nowrap" style="font-size: var(--text-xs); margin-top: 2px"><span class="ltr">{{ r.Cancel_Time|datetime }}</span></div>
+    {% elif r.Is_Future %}<span class="badge badge-soft">רשום/ה</span>
+    {% else %}<span class="badge badge-solid">התקיים</span>{% endif %}
+{%- endmacro %}

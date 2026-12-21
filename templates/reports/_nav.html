@@ -1,0 +1,7 @@
+{# תפריט פנימי בין הדוחות #}
+<div class="chips" style="margin-bottom: 24px" role="navigation" aria-label="דוחות">
+    <a class="btn btn-sm {{ 'btn-primary' if request.endpoint == 'reports.index' else 'btn-secondary' }}" href="{{ url_for('reports.index') }}">דוח מנהל</a>
+    {% for k, r in reports.items() %}
+        <a class="btn btn-sm {{ 'btn-primary' if key == k else 'btn-secondary' }}" href="{{ url_for('reports.report', key=k) }}">{{ r.title }}</a>
+    {% endfor %}
+</div>

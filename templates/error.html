@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}{{ title }}{% endblock %}
+{% block page_class %}page-narrow{% endblock %}
+{% block body %}
+    {% if current_role %}{{ super() }}{% else %}
+        <main class="page page-narrow">{% block content %}
+            <div class="panel empty">
+                <strong>{{ title }}</strong>
+                <p>{{ message }}</p>
+                <div class="form-actions" style="justify-content: center">
+                    <a class="btn btn-primary" href="{{ url_for('home') }}">חזרה לדף הבית</a>
+                </div>
+            </div>
+        {% endblock %}</main>
+    {% endif %}
+{% endblock %}

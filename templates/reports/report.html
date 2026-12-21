@@ -1,0 +1,48 @@
+{# תבנית אחת לכל הדוחות מחלק א'. העמודות וסוגן מוגדרים ב-reports.py #}
+{% extends "base.html" %}
+{% block title %}{{ rep.title }}{% endblock %}
+{% block head %}
+<div class="page-head">
+    <div>
+        <h1>{{ rep.title }}</h1>
+        <p>{{ rep.description }}</p>
+    </div>
+</div>
+{% endblock %}
+{% block content %}
+{% include "reports/_nav.html" %}
+
+<section class="panel">
+    <div class="panel-head"><span class="muted small">{{ rows|length }} שורות</span></div>
+    {% if rows %}
+        <div class="table-wrap">
+            <table class="table">
+                <thead><tr>
+                    {% for col, title, kind in rep.columns %}<th>{{ title }}</th>{% endfor %}
+                    {% if rep.bar %}<th></th>{% endif %}
+                </tr></thead>
+                <tbody>
+                {% for row in rows %}
+                    <tr>
+                        {% for col, title, kind in rep.columns %}
+                            {% set v = row[col] %}
+                            {% if kind == 'money' %}<td class="num">{{ v|money }}</td>
+                            {% elif kind == 'time' %}<td class="num">{{ v|hhmm }}</td>
+                            {% elif kind == 'date' %}<td class="num nowrap">{{ v|weekday }}, {{ v|date }}</td>
+                            {% elif kind == 'month' %}<td>{{ month_names[v] }}</td>
+                            {% elif kind in ['number', 'year'] %}<td class="num">{{ v if v is not none else 0 }}</td>
+                            {% else %}<td>{{ v }}</td>{% endif %}
+                        {% endfor %}
+                        {% if rep.bar %}
+                            <td style="width: 22%"><div class="hbar"><span style="width: {{ row._bar }}%"></span></div></td>
+                        {% endif %}
+                    </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <div class="empty"><strong>אין נתונים לדוח</strong><p>הדוח יתמלא אחרי שיתקיימו אימונים.</p></div>
+    {% endif %}
+</section>
+{% endblock %}

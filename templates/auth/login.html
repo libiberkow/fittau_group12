@@ -1,0 +1,21 @@
+{% extends "auth/_layout.html" %}
+{% block title %}התחברות{% endblock %}
+{% block content %}
+    <h1>התחברות</h1>
+    <p class="lead">מתאמנים ומנהלים מתחברים מאותו מקום.</p>
+    <form method="post" action="{{ url_for('auth.login') }}">
+        <div class="field">
+            <label for="email">דוא"ל</label>
+            <input type="email" id="email" name="email" value="{{ email }}" autocomplete="email" dir="ltr" required autofocus>
+        </div>
+        <div class="field">
+            <label for="password">סיסמה</label>
+            <input type="password" id="password" name="password" autocomplete="current-password" dir="ltr" required>
+        </div>
+        <div class="form-actions">
+            <button class="btn btn-primary btn-block" type="submit">התחברות</button>
+        </div>
+    </form>
+    <p class="switch">עוד אין לך חשבון? <a href="{{ url_for('auth.register') }}">הרשמה למערכת</a></p>
+    <p class="switch" style="margin-top: 8px"><a href="{{ url_for('home') }}">חזרה לאתר הסטודיו</a></p>
+{% endblock %}

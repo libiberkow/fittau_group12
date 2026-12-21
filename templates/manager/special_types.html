@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+{% from "_macros.html" import difficulty %}
+{% block title %}סוגי אימונים{% endblock %}
+{% block head %}
+<div class="page-head">
+    <div>
+        <h1>סוגי אימונים מיוחדים</h1>
+        <p class="one-line">דרגת קושי 1–5, עד 20 משתתפים. המחיר הוא להרשמה בתשלום (מעבר לשתי ההרשמות החינמיות בחודש).</p>
+    </div>
+</div>
+{% endblock %}
+{% block content %}
+<div class="grid grid-sidebar">
+    <div class="type-cards">
+        {% for t in types %}
+            {# כל כרטיס הוא טופס עדכון של סוג אחד. השם לא משתנה (הוא המפתח במסד) #}
+            <form class="type-card" method="post" action="{{ url_for('manager.update_special_type', special_name=t.Special_Name) }}">
+                <div class="type-card-head">
+                    <img src="{{ art(t.Special_Name) }}" alt="">
+                    <div>
+                        <h3>{{ t.Special_Name }}</h3>
+                        {{ difficulty(t.Difficulty) }}
+                    </div>
+                </div>
+                <div class="type-card-body">
+                    <div class="form-grid">
+                        <div class="field">
+                            <label for="d-{{ loop.index }}">קושי (1–5)</label>
+                            <input class="input-sm" id="d-{{ loop.index }}" type="number" name="difficulty" min="1" max="5" step="1" value="{{ t.Difficulty }}" required>
+                        </div>
+                        <div class="field">
+                            <label for="m-{{ loop.index }}">משתתפים</label>
+                            <input class="input-sm" id="m-{{ loop.index }}" type="number" name="max_participants" min="1" max="20" step="1" value="{{ t.Max_Participants }}" required>
+                        </div>
+                        <div class="field">
+                            <label for="p-{{ loop.index }}">מחיר (₪)</label>
+                            <input class="input-sm" id="p-{{ loop.index }}" type="number" name="price" min="0" step="1" value="{{ '%g'|format(t.Price) }}" required>
+                        </div>
+                    </div>
+                    <div class="type-card-foot">
+                        {% if t.Certified_Trainers %}
+                            <span class="muted small">{{ t.Certified_Trainers }} {{ 'מאמן מוסמך' if t.Certified_Trainers == 1 else 'מאמנים מוסמכים' }}</span>
+                        {% else %}
+                            <span class="badge badge-danger" title="אי אפשר לקבוע אימון מהסוג הזה עד שיהיה מאמן מוסמך">אין מאמן מוסמך</span>
+                        {% endif %}
+                        <button class="btn btn-secondary btn-sm" type="submit">שמירה</button>
+                    </div>
+                </div>
+            </form>
+        {% endfor %}
+    </div>
+
+    <aside class="panel">
+        <h3>סוג אימון חדש</h3>
+        <form method="post" style="margin-top: 16px">
+            <div class="form-grid">
+                <div class="field full">
+                    <label for="special_name">שם</label>
+                    <input type="text" id="special_name" name="special_name" maxlength="45" required>
+                </div>
+                <div class="field">
+                    <label for="difficulty">דרגת קושי</label>
+                    <input type="number" id="difficulty" name="difficulty" min="1" max="5" step="1" value="3" required>
+                </div>
+                <div class="field">
+                    <label for="max_participants">מקסימום משתתפים</label>
+                    <input type="number" id="max_participants" name="max_participants" min="1" max="20" step="1" value="12" required>
+                </div>
+                <div class="field full">
+                    <label for="price">מחיר להרשמה בתשלום (₪)</label>
+                    <input type="number" id="price" name="price" min="0" step="1" value="50" required>
+                </div>
+            </div>
+            <div class="form-actions"><button class="btn btn-primary btn-block" type="submit">יצירת סוג אימון</button></div>
+            <p class="muted small" style="margin-top: 12px">אחרי היצירה צריך להוסיף הסמכה למאמן בדף המאמנים. לסוג חדש מוצג איור כללי.</p>
+        </form>
+    </aside>
+</div>
+{% endblock %}

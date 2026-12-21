@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% from "_macros.html" import session_title %}
+{% block title %}הסרת מאמן{% endblock %}
+{% block page_class %}page-narrow{% endblock %}
+{% block head %}
+<div class="page-head">
+    <div>
+        <p class="crumb"><a href="{{ url_for('manager.trainers') }}">מאמנים</a></p>
+        <h1>הסרת {{ trainer.F_Name }} {{ trainer.L_Name }}</h1>
+    </div>
+</div>
+{% endblock %}
+{% block content %}
+<section class="panel">
+    <div class="flash flash-error" style="margin-bottom: 16px">הסרת מאמן היא סופית ואי אפשר לבטל אותה.</div>
+    <p>מהיום לא יהיה אפשר לשבץ את {{ trainer.F_Name }} לאימונים חדשים. הפרטים והאימונים הקודמים נשמרים לדוחות.</p>
+
+    {% if future %}
+        <h3 style="margin-top: 24px">{{ future|length }} אימונים עתידיים ש{{ trainer.F_Name }} משובץ/ת אליהם</h3>
+        <p class="muted small" style="margin: 4px 0 12px">הם יתקיימו כמתוכנן עם {{ trainer.F_Name }}, אלא אם תחליפו מאמן בכל אחד מהם.</p>
+        <div class="table-wrap">
+            <table class="table">
+                <thead><tr><th>תאריך</th><th>שעה</th><th>אימון</th><th>נרשמים</th><th></th></tr></thead>
+                <tbody>
+                {% for s in future %}
+                    <tr>
+                        <td class="nowrap">{{ s.Session_Date|weekday }}, {{ s.Session_Date|date }}</td>
+                        <td class="num">{{ s.Start_Time|hhmm }}</td>
+                        <td>{{ session_title(s, icon=True) }}</td>
+                        <td class="num">{{ s.Active_Count }} / {{ s.Capacity }}</td>
+                        <td class="actions-cell"><a class="btn btn-outline btn-sm" href="{{ url_for('manager.edit_session', session_date=s.Session_Date.isoformat(), slot_id=s.Slot_ID) }}">החלפת מאמן</a></td>
+                    </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <p class="note" style="margin-top: 16px">{{ trainer.F_Name }} לא משובץ/ת לאימונים עתידיים.</p>
+    {% endif %}
+
+    <form method="post" class="form-actions"
+          onsubmit="return confirm('הסרת מאמן היא סופית. להמשיך?');">
+        <button class="btn btn-danger" type="submit">הסרה סופית של {{ trainer.F_Name }} {{ trainer.L_Name }}</button>
+        <a class="btn btn-outline" href="{{ url_for('manager.trainers') }}">ביטול</a>
+    </form>
+</section>
+{% endblock %}

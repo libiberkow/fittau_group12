@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" role="img">
+<title>WEIGHTLIFTING</title>
+<defs>
+  <filter id="brush" x="-10%" y="-10%" width="120%" height="120%">
+    <feTurbulence type="fractalNoise" baseFrequency="0.045" numOctaves="2" seed="4"/>
+    <feDisplacementMap in="SourceGraphic" scale="7"/>
+  </filter>
+  <filter id="ink" x="-5%" y="-5%" width="110%" height="110%">
+    <feTurbulence type="fractalNoise" baseFrequency="0.09" numOctaves="1" seed="9"/>
+    <feDisplacementMap in="SourceGraphic" scale="1.8"/>
+  </filter>
+</defs>
+<g filter="url(#brush)" fill="#B7E2F6">
+  <path d="M12 70 C 26 52, 66 48, 108 44 C 112 56, 106 76, 96 86 C 70 96, 36 102, 16 96 C 9 90, 9 78, 12 70 Z"/>
+  <path d="M20 100 C 44 96, 70 92, 92 88" stroke="#B7E2F6" stroke-width="3" fill="none" opacity=".7"/>
+  <path d="M26 58 C 46 52, 70 48, 96 42" stroke="#B7E2F6" stroke-width="2.5" fill="none" opacity=".6"/>
+</g>
+<g filter="url(#ink)" stroke-linecap="round" stroke-linejoin="round">
+
+  <path d="M10 26 H 110" stroke="#3A3355" stroke-width="4"/>
+  <rect x="12" y="12" width="8" height="28" rx="2" fill="#3A3355"/><rect x="21" y="16" width="5" height="20" rx="2" fill="#5A5279"/>
+  <rect x="100" y="12" width="8" height="28" rx="2" fill="#3A3355"/><rect x="94" y="16" width="5" height="20" rx="2" fill="#5A5279"/>
+  <path d="M40 27 L 50 52 M 80 27 L 70 52" stroke="#3A3355" stroke-width="7"/>
+  <circle cx="60" cy="44" r="8" fill="#3A3355"/>
+  <path d="M49 52 C 52 50, 68 50, 71 52 L 68 76 H 52 Z" fill="#3A3355"/>
+  <path d="M53 76 L 40 88 L 42 104 M 67 76 L 80 88 L 78 104" fill="none" stroke="#3A3355" stroke-width="8"/>
+  <path d="M36 104 H 46 M 74 104 H 84" stroke="#3A3355" stroke-width="5"/>
+  <path d="M55 56 C 57 60, 57 66, 56 70" fill="none" stroke="#fff" stroke-width="2" opacity=".6"/>
+</g>
+</svg>

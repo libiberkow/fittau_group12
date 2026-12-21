@@ -1,0 +1,102 @@
+{% extends "base.html" %}
+{% block title %}קביעת שבוע{% endblock %}
+{% block head %}
+<div class="page-head">
+    <div>
+        <p class="crumb"><a href="{{ url_for('manager.schedule', week=start.isoformat()) }}">לוח אימונים</a></p>
+        <h1>קביעת שבוע שלם</h1>
+        <p>כל שורה מולאה מראש לפי האימון האחרון באותו מועד. אפשר לשנות כל שורה, או לבחור "לא לקבוע".</p>
+    </div>
+    <div class="actions">
+        <div class="week-nav">
+            <a class="btn btn-outline btn-sm" href="{{ url_for('manager.plan_week', week=prev_week.isoformat()) }}">השבוע הקודם</a>
+            <span class="range"><span class="ltr">{{ start|date }} – {{ end|date }}</span></span>
+            <a class="btn btn-outline btn-sm" href="{{ url_for('manager.plan_week', week=next_week.isoformat()) }}">השבוע הבא</a>
+        </div>
+    </div>
+</div>
+{% endblock %}
+{% block content %}
+<section class="panel">
+    {% if open_count %}
+    <form method="post">
+        <input type="hidden" name="week" value="{{ start.isoformat() }}">
+        <div class="table-wrap">
+            <table class="table">
+                <thead><tr><th>יום</th><th>שעה</th><th>סוג מועד</th><th>סוג אימון מיוחד</th><th>מאמן/ת</th></tr></thead>
+                <tbody>
+                {% for row in rows %}
+                    {% set slot = row.slot %}
+                    <tr class="{{ '' if row.state == 'open' else 'is-muted' }}">
+                        <td class="nowrap">{{ row.date|weekday }} <span class="muted small num">{{ row.date|date }}</span></td>
+                        <td class="num">{{ slot.Start_Time|hhmm }}</td>
+                        <td>{{ slot.Slot_Type }}</td>
+                        {% if row.state == 'exists' %}
+                            <td colspan="2"><span class="badge badge-soft">כבר נקבע</span></td>
+                        {% elif row.state == 'past' %}
+                            <td colspan="2"><span class="badge badge-outline">המועד עבר</span></td>
+                        {% else %}
+                            <td>
+                                {% if slot.Slot_Type == 'מיוחד' %}
+                                    <select class="input-sm js-type" name="special_{{ slot.Slot_ID }}" data-slot="{{ slot.Slot_ID }}" aria-label="סוג אימון">
+                                        <option value="">בחירת סוג…</option>
+                                        {% for t in types %}
+                                            <option value="{{ t.Special_Name }}" {{ 'selected' if row.special_name == t.Special_Name }}>{{ t.Special_Name }}</option>
+                                        {% endfor %}
+                                    </select>
+                                {% else %}<span class="muted small">WOD (אימון רגיל)</span>{% endif %}
+                            </td>
+                            <td>
+                                <select class="input-sm js-trainer" name="trainer_{{ slot.Slot_ID }}" data-slot="{{ slot.Slot_ID }}"
+                                        data-special="{{ 1 if slot.Slot_Type == 'מיוחד' else 0 }}" aria-label="מאמן/ת">
+                                    <option value="">לא לקבוע</option>
+                                    {% for t in trainers %}
+                                        <option value="{{ t.Trainer_ID }}" data-certs="{{ t.Certs|join('|') }}"
+                                                {{ 'selected' if row.trainer_id == t.Trainer_ID }}>{{ t.F_Name }} {{ t.L_Name }}</option>
+                                    {% endfor %}
+                                </select>
+                            </td>
+                        {% endif %}
+                    </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        <div class="form-actions">
+            <button class="btn btn-primary" type="submit">קביעת האימונים</button>
+            <a class="btn btn-outline" href="{{ url_for('manager.schedule', week=start.isoformat()) }}">ביטול</a>
+            <span class="muted small">{{ open_count }} מועדים פתוחים לקביעה בשבוע הזה</span>
+        </div>
+    </form>
+    {% else %}
+        <div class="empty">
+            <strong>אין מה לקבוע בשבוע הזה</strong>
+            <p>כל המועדים כבר נקבעו או שהם בעבר.</p>
+            <div class="form-actions" style="justify-content: center">
+                <a class="btn btn-primary" href="{{ url_for('manager.plan_week', week=next_week.isoformat()) }}">לשבוע הבא</a>
+            </div>
+        </div>
+    {% endif %}
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    // במועד מיוחד: מציגים רק מאמנים שמוסמכים לסוג שנבחר באותה שורה.
+    // (השרת בודק את זה שוב בשמירה, זו רק נוחות.)
+    document.querySelectorAll(".js-trainer[data-special='1']").forEach(function (trainerSelect) {
+        var typeSelect = document.querySelector(".js-type[data-slot='" + trainerSelect.dataset.slot + "']");
+        function filterTrainers() {
+            Array.prototype.forEach.call(trainerSelect.options, function (option) {
+                if (!option.value) return;
+                var certified = option.dataset.certs.split("|").indexOf(typeSelect.value) !== -1;
+                option.hidden = !certified;
+                option.disabled = !certified;
+                if (!certified && option.selected) trainerSelect.value = "";
+            });
+        }
+        typeSelect.addEventListener("change", filterTrainers);
+        filterTrainers();
+    });
+</script>
+{% endblock %}

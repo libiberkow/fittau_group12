@@ -1,0 +1,15 @@
+{% extends "auth/_layout.html" %}
+{% block title %}ממתין לאישור{% endblock %}
+{% block content %}
+    {% if just_registered %}
+        <h1>נרשמת, {{ name }}</h1>
+        <p class="lead">הפרטים שלך נשמרו. מנהל הסטודיו צריך לאשר את הרישום, ואחרי האישור אפשר להתחבר ולרכוש מנוי.</p>
+    {% else %}
+        <h1>הרישום שלך ממתין לאישור</h1>
+        <p class="lead">{{ name }}, הפרטים נכונים, אבל מנהל הסטודיו עוד לא אישר את הרישום. אחרי האישור אפשר להתחבר ולרכוש מנוי.</p>
+    {% endif %}
+    <div class="note">אם הרישום ממתין כבר יותר מיום, אפשר לפנות לצוות הסטודיו.</div>
+    <div class="form-actions">
+        <a class="btn btn-secondary" href="{{ url_for('home') }}">חזרה לאתר הסטודיו</a>
+    </div>
+{% endblock %}

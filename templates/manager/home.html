@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% from "_macros.html" import session_title %}
+{% block title %}ראשי{% endblock %}
+{% block head %}
+<div class="page-head">
+    <div>
+        <h1>שלום, {{ current_name }}</h1>
+        <p>מה קורה בסטודיו היום, ומה מחכה לטיפול.</p>
+    </div>
+    <div class="actions">
+        <a class="btn btn-primary" href="{{ url_for('manager.schedule') }}">ללוח האימונים</a>
+    </div>
+</div>
+{% endblock %}
+{% block content %}
+<div class="stats">
+    <a class="stat" href="{{ url_for('manager.approvals') }}">
+        <span class="value num">{{ pending }}</span>
+        <span class="label">משתמשים ממתינים לאישור</span>
+    </a>
+    <a class="stat" href="{{ url_for('manager.trainees', status='active') }}">
+        <span class="value num">{{ active }}</span>
+        <span class="label">מנויים בתוקף היום</span>
+    </a>
+    <a class="stat" href="{{ url_for('manager.schedule') }}">
+        <span class="value num">{{ today_sessions|length }}</span>
+        <span class="label">אימונים היום</span>
+    </a>
+    <a class="stat" href="{{ url_for('manager.plan_week') }}">
+        <span class="value num">{{ unscheduled }}</span>
+        <span class="label">מועדים פנויים בשבועיים הקרובים</span>
+    </a>
+</div>
+
+{% if unscheduled %}
+    <div class="note" style="margin-top: 16px">
+        יש {{ unscheduled }} מועדים בשבועיים הקרובים שעוד לא נקבע בהם אימון, ומתאמנים לא יראו אותם בלוח.
+        <a href="{{ url_for('manager.plan_week') }}">לקביעת שבוע שלם</a>
+    </div>
+{% endif %}
+
+<section class="panel">
+    <div class="panel-head"><h3>האימונים של היום</h3></div>
+    {% if today_sessions %}
+        <div class="table-wrap">
+            <table class="table">
+                <thead><tr><th>שעה</th><th>אימון</th><th>מאמן/ת</th><th>נרשמים</th><th></th></tr></thead>
+                <tbody>
+                {% for s in today_sessions %}
+                    <tr class="{{ '' if s.Is_Future else 'is-muted' }}">
+                        <td class="num"><span class="ltr">{{ s.Start_Time|hhmm }}–{{ s.End_Time|hhmm }}</span></td>
+                        <td>{{ session_title(s, icon=True) }}</td>
+                        <td>{{ s.Trainer_F_Name }} {{ s.Trainer_L_Name }}</td>
+                        <td class="num">{{ s.Active_Count }} / {{ s.Capacity }}</td>
+                        <td class="actions-cell">
+                            <a class="btn btn-outline btn-sm" href="{{ url_for('manager.edit_session', session_date=s.Session_Date.isoformat(), slot_id=s.Slot_ID) }}">
+                                {{ 'עריכה' if s.Is_Future else 'פרטים' }}</a>
+                        </td>
+                    </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <p class="muted">היום לא נקבעו אימונים.</p>
+    {% endif %}
+</section>
+{% endblock %}

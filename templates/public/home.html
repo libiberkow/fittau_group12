@@ -1,0 +1,234 @@
+{# דף הבית למבקרים שלא מחוברים. כל הנתונים (סוגים, מחירים, מאמנים, לוח) מגיעים מהמסד #}
+{% extends "base.html" %}
+{% from "_macros.html" import difficulty %}
+{% block title %}סטודיו קרוספיט{% endblock %}
+
+{# תיאור קצר לכל סוג אימון. לסוג חדש שמנהל יוצר מוצג תיאור כללי #}
+{% set descriptions = {
+    'HYROX': 'ריצה ותחנות כוח לסירוגין: מזחלת, חתירה, כדור כוח. מתכוננים לתחרות אמיתית.',
+    'WEIGHTLIFTING': 'הרמה אולימפית: סנאץ׳ וקלין אנד ג׳רק, עם דגש על טכניקה ובטיחות.',
+    'GYMNASTICS': 'טבעות, מתח ועמידות ידיים. כוח, שליטה וגמישות בעבודה עם משקל הגוף.',
+    'VIKINGS': 'אימון קשוח בסגנון לוחמים: חבלי קרב, נשיאות וסבולת שלא נגמרת.',
+    'ROWFIT': 'חתירה ותרגילי ליבה. אימון לב-ריאה חזק עם עומס נמוך על המפרקים.',
+    'STRONGMAN': 'צמיגים, אבנים ונשיאות כבדות. כוח גולמי בקבוצה קטנה במיוחד.',
+    'POWER HOUR': 'שעה של אינטרוולים בעצימות גבוהה: קפיצות, ארגזים וסבבים מהירים.',
+} %}
+
+{% block body %}
+<header class="site-header">
+    <div class="topbar-inner">
+        <a class="brand" href="{{ url_for('home') }}" aria-label="FITTAU - דף הבית">
+            <img src="{{ url_for('static', filename='logo.png') }}" alt="FITTAU">
+        </a>
+        <nav class="nav" aria-label="ניווט בדף">
+            <a href="#programs">אימונים</a>
+            <a href="#schedule">לוח שבועי</a>
+            <a href="#crossfit">מה זה קרוספיט</a>
+            <a href="#about">מי אנחנו</a>
+            <a href="#prices">מחירים</a>
+            <a href="#contact">צור קשר</a>
+        </nav>
+        <div class="user">
+            <a class="btn btn-outline btn-sm" href="{{ url_for('auth.login') }}">כניסה</a>
+            <a class="btn btn-primary btn-sm" href="{{ url_for('auth.register') }}">הצטרפות</a>
+        </div>
+    </div>
+</header>
+
+<main id="main" tabindex="-1">
+    {# פתיח עם תמונה #}
+    <section class="hero" style="--photo: url('{{ photo('hero') }}')" aria-labelledby="hero-title">
+        <div class="hero-inner">
+            <div class="hero-card">
+                <p class="hero-kicker">קרוספיט אוניברסיטת תל אביב</p>
+                <h1 id="hero-title">מתאמנים חזק. <span>ביחד.</span></h1>
+                <div class="hero-text">
+                    <p class="hero-lead">הלב הפועם של אוניברסיטת תל אביב</p>
+                    <p><strong>לא עוד חדר כושר.</strong> מסגרת שמובילה אותך קדימה, אימונים מקצועיים באווירה משפחתית.</p>
+                    <p>להתחבר לסטודנטים, להתמכר לאנרגיות, לגלות שאתם מסוגלים להרבה יותר.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    {# שורת התוכניות #}
+    <nav class="program-strip" aria-label="סוגי האימונים">
+        <ul>
+            <li><img src="{{ art() }}" alt="">WOD (אימון רגיל)</li>
+            {% for t in types %}<li><img src="{{ art(t.Special_Name) }}" alt="">{{ t.Special_Name }}</li>{% endfor %}
+        </ul>
+    </nav>
+
+    {# טיקר: 10 מרכיבי הכושר. הרשימה מוכפלת כדי שהתנועה תהיה רציפה #}
+    {% set components = ['סיבולת לב-ריאה', 'סיבולת שריר', 'כוח', 'גמישות', 'עוצמה', 'מהירות', 'זריזות', 'קואורדינציה', 'שיווי משקל', 'דיוק'] %}
+    <div class="ticker" aria-label="10 מרכיבי הכושר: {{ components|join(', ') }}">
+        <div class="ticker-track" aria-hidden="true">
+            {% for c in components + components %}<span>{{ c }}</span>{% endfor %}
+        </div>
+    </div>
+
+    {# תוכניות #}
+    <section class="section" id="programs" aria-labelledby="programs-title">
+        <div class="section-head">
+            <div>
+                <h2 id="programs-title">לא רשימת שיעורים. שיטת אימון.</h2>
+                <p>אימונים רגילים פתוחים לכל הרמות ולצידם אימונים מיוחדים בקבוצות קטנות עם מאמן מוסמך.</p>
+            </div>
+        </div>
+        <div class="programs">
+            <article class="program">
+                <img class="art" src="{{ art() }}" alt="">
+                <h3>WOD <small>(אימון רגיל)</small></h3>
+                <p>אימון פונקציונלי מלא לכל הרמות: כוח, סיבולת ותנועה. 22 אימונים בכל שבוע, בוקר וערב.</p>
+                <div class="meta"><span>עד 20 משתתפים</span><span>כלול במנוי</span></div>
+            </article>
+            {% for t in types %}
+                <article class="program">
+                    <img class="art" src="{{ art(t.Special_Name) }}" alt="">
+                    <h3>{{ t.Special_Name }}</h3>
+                    <p>{{ descriptions.get(t.Special_Name, 'אימון מיוחד בקבוצה קטנה, עם מאמן מוסמך לסוג האימון.') }}</p>
+                    <div class="meta">
+                        <span>קושי {{ difficulty(t.Difficulty) }}</span>
+                        <span>עד {{ t.Max_Participants }} משתתפים</span>
+                    </div>
+                </article>
+            {% endfor %}
+        </div>
+    </section>
+
+    {# מספר גדול ליד תמונה #}
+    <section class="section split" aria-labelledby="week-title" style="padding-top: 0">
+        <div class="split-art">
+            <img src="{{ url_for('static', filename='img/crossfit-people.png') }}" alt="איור של מתאמנים בתרגילי קרוספיט: מתח, טבעות, צמיג, קפיצה לארגז וחבל">
+        </div>
+        <div class="split-text">
+            <div class="big-number">{{ stats.weekly }}</div>
+            <h2 id="week-title">אימונים בכל שבוע</h2>
+            <ul class="checklist">
+                <li>{{ stats.weekly - stats.special_weekly }} אימונים רגילים, עד 20 משתתפים בכל אחד</li>
+                <li>{{ stats.special_weekly }} אימונים מיוחדים בקבוצות קטנות</li>
+                <li>2 אימונים מיוחדים בכל חודש כלולים במנוי</li>
+                <li>הרשמה וביטול באתר, עד 14 יום מראש</li>
+            </ul>
+        </div>
+    </section>
+
+    {# מה זה קרוספיט #}
+    <section class="section about-cf" id="crossfit" aria-labelledby="cf-title" style="padding-top: 0">
+        <div class="cf-card" style="--photo: url('{{ photo('crossfit-bg') }}')">
+            <h2 id="cf-title">מה זה בעצם קרוספיט</h2>
+            <p class="cf-lead">יותר משיטת אימון – זו הנוסחה המוכחת להפוך את הגוף למכונה אתלטית, חזקה ובריאה.</p>
+            <p>אימון פונקציונלי מגוון, שמתמקד בשלושה עקרונות: תנועות יום-יומיות, עבודה בעצימות משתנה ושילוב מגוון האלמנטים של כושר גופני. האימונים משתנים מדי יום (WOD), מתבצעים בקבוצות ביחס חניכה גבוה עם ליווי מאמן מוסמך.</p>
+            <p>המטרה של הקרוספיט היא לבנות יכולת אמיתית לחיים: להיות חזקים יותר, מהירים יותר, יציבים יותר ובריאים יותר, תוך כדי אווירה חברתית שמדרבנת אותך להוציא מעצמך את המקסימום.</p>
+        </div>
+    </section>
+
+    {# הלוח השבועי הקבוע #}
+    <section class="section" id="schedule" aria-labelledby="schedule-title">
+        <div class="section-head">
+            <div>
+                <h2 id="schedule-title">הלוח השבועי</h2>
+                <p>אותן שעות בכל שבוע, כך שקל לבנות שגרה. כל אימון נמשך שעה.</p>
+            </div>
+        </div>
+        <div class="timetable">
+            {% for d in week %}
+                <div class="tt-day">
+                    <h3>{{ d.name }}</h3>
+                    <div class="hours">{% if d.hours %}<span class="ltr">{{ d.hours[0]|hhmm }}–{{ d.hours[1]|hhmm }}</span>{% else %}סגור{% endif %}</div>
+                    {% for s in d.slots %}
+                        <div class="tt-slot {{ 'special' if s.Slot_Type == 'מיוחד' }}">
+                            <span class="ltr">{{ s.Start_Time|hhmm }}</span>
+                            <span class="tag">{{ 'מיוחד' if s.Slot_Type == 'מיוחד' else 'רגיל' }}</span>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% endfor %}
+        </div>
+    </section>
+
+    {# ערכים #}
+    <section class="band-soft" aria-labelledby="values-title">
+        <div class="section">
+            <div class="section-head"><h2 id="values-title">למה FITTAU</h2></div>
+            <div class="values">
+                <div class="value"><h3>יחס אישי</h3><p>קבוצות קטנות באימונים המיוחדים, כך שהמאמן רואה כל מתאמן.</p></div>
+                <div class="value"><h3>מאמנים מוסמכים</h3><p>כל אימון מיוחד מועבר רק על ידי מאמן עם הסמכה לאותו סוג.</p></div>
+                <div class="value"><h3>קהילה אמיתית</h3><p>אותם אנשים, אותן שעות, כל שבוע. מגיעים בשביל האימון, נשארים בשביל האנשים.</p></div>
+            </div>
+        </div>
+    </section>
+
+    {# מי אנחנו #}
+    <section class="section about" id="about" aria-labelledby="about-title">
+        <div class="about-text">
+            <h2 id="about-title">מי אנחנו</h2>
+            <p class="about-lead">בית למתאמנים שרוצים יותר</p>
+            <p>FITTAU הוא הרבה יותר ממועדון קרוספיט, זה בית לקהילה צעירה שנבנתה לאורך כמעט עשור בלב האוניברסיטה. אצלנו כל אחד מקבל יחס אישי, התאמות מדויקות ושיח אמיתי על מטרות. בהובלת הבעלים, המנהלים וצוות המאמנים, אנחנו משלבים גישה מקצועית עם אווירה אנושית ומשפחתית, ומאפשרים לכל אחד לגדול בקצב הנכון לו: הכי חזק, הכי בריא, הכי ביחד.</p>
+        </div>
+        <figure class="about-photo">
+            <img src="{{ photo('owners') }}" alt="שלוש הבעלים של FITTAU בסטודיו">
+            <figcaption>הבעלים</figcaption>
+        </figure>
+    </section>
+
+    {# מחירים #}
+    <section class="section" id="prices" aria-labelledby="prices-title">
+        <div class="section-head">
+            <div>
+                <h2 id="prices-title">מחירים</h2>
+                <p class="one-line">נרשמים לאתר, מנהל הסטודיו מאשר את החשבון, ואז רוכשים מנוי ומתחילים להירשם לאימונים.</p>
+            </div>
+        </div>
+        <div class="plans">
+            {% for p in plans %}
+                <article class="plan {{ 'featured' if p.Duration_Months > 1 }}">
+                    <h3>מנוי {{ p.Plan_Name }}</h3>
+                    <div class="price num">{{ p.Price|money }}</div>
+                    <p class="muted">
+                        {% if p.Duration_Months > 1 %}ל-{{ p.Duration_Months }} חודשים, {{ (p.Price / p.Duration_Months)|money }} לחודש בממוצע
+                        {% else %}לחודש אחד{% endif %}
+                    </p>
+                    <ul class="checklist">
+                        <li>כל האימונים הרגילים, עד 3 בשבוע</li>
+                        <li>2 אימונים מיוחדים בחודש בלי תשלום נוסף</li>
+                    </ul>
+                </article>
+            {% endfor %}
+        </div>
+    </section>
+</main>
+
+<footer class="site-footer" id="contact">
+    <div class="footer-inner">
+        <div>
+            <img src="{{ url_for('static', filename='logo.png') }}" alt="FITTAU">
+            <p>סטודיו קרוספיט עם אימונים רגילים ומיוחדים, מאמנים מוסמכים וקהילה שמגיעה כל שבוע.</p>
+        </div>
+        <div>
+            <h4>שעות פעילות</h4>
+            <ul>
+                {% for d in week %}
+                    <li>{{ d.name }}: {% if d.hours %}<span class="ltr">{{ d.hours[0]|hhmm }}–{{ d.hours[1]|hhmm }}</span>{% else %}סגור{% endif %}</li>
+                {% endfor %}
+            </ul>
+        </div>
+        <div class="footer-map">
+            <h4>נווטו אלינו</h4>
+            <p>אוניברסיטת תל אביב, חיים לבנון 55, תל אביב</p>
+            <iframe title="מפה: אוניברסיטת תל אביב" src="https://maps.google.com/maps?q=Tel%20Aviv%20University&z=15&output=embed" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+            <div class="map-links">
+                <a href="https://www.google.com/maps/search/?api=1&query=Tel+Aviv+University" target="_blank" rel="noopener">Google Maps</a>
+                <a href="https://waze.com/ul?q=Tel%20Aviv%20University&navigate=yes" target="_blank" rel="noopener">Waze</a>
+            </div>
+        </div>
+        <div>
+            <h4>צור קשר</h4>
+            <ul>
+                <li><a href="mailto:info@fittau.co.il"><span class="ltr">info@fittau.co.il</span></a></li>
+            </ul>
+        </div>
+    </div>
+</footer>
+
+{% endblock %}

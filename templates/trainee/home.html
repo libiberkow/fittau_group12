@@ -1,0 +1,119 @@
+{% extends "base.html" %}
+{% from "_macros.html" import session_title %}
+{% block title %}המנוי שלי{% endblock %}
+{% block head %}
+<div class="page-head">
+    <div>
+        <h1>שלום, {{ trainee.F_Name }}</h1>
+        <p>כאן רואים את מצב המנוי והאימונים הקרובים.</p>
+    </div>
+</div>
+{% endblock %}
+{% block content %}
+<div class="grid grid-sidebar">
+    <div>
+        {# כרטיס המנוי #}
+        <section class="member-card {{ '' if status.valid else 'is-inactive' }}" aria-label="מצב המנוי">
+            <img class="card-art" src="{{ art() }}" alt="">
+            <div>
+                <div class="who">{{ trainee.F_Name }} {{ trainee.L_Name }}, ת.ז {{ trainee.Trainee_ID }}</div>
+                {% if status.valid %}
+                    <div class="state">בתוקף</div>
+                    <div class="until">עד {{ status.valid_until|date }}, כולל</div>
+                {% else %}
+                    <div class="state">לא בתוקף</div>
+                    <div class="until">{{ status.reason }}</div>
+                {% endif %}
+            </div>
+            <div class="row">
+                <div>הצהרת בריאות<strong>{{ 'חתומה' if status.health_ok else 'לא חתומה' }}</strong></div>
+                <div>רכישות<strong>{{ status.periods|length }}</strong></div>
+                <div>חבר/ה מאז<strong>{{ trainee.Registration_Date|date }}</strong></div>
+            </div>
+        </section>
+
+        {% if status.valid %}
+            <section class="panel">
+                <div class="panel-head">
+                    <h3>האימונים הקרובים שלי</h3>
+                    <a href="{{ url_for('trainee.my_sessions') }}">כל האימונים שלי</a>
+                </div>
+                {% if upcoming %}
+                    <div class="table-wrap">
+                        <table class="table">
+                            <thead><tr><th>תאריך</th><th>שעה</th><th>אימון</th><th>מאמן/ת</th></tr></thead>
+                            <tbody>
+                            {% for s in upcoming %}
+                                <tr>
+                                    <td class="nowrap">{{ s.Session_Date|weekday }}, {{ s.Session_Date|date }}</td>
+                                    <td class="num"><span class="ltr">{{ s.Start_Time|hhmm }}–{{ s.End_Time|hhmm }}</span></td>
+                                    <td>{{ session_title(s, icon=True) }}</td>
+                                    <td>{{ s.Trainer_F_Name }} {{ s.Trainer_L_Name }}</td>
+                                </tr>
+                            {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% else %}
+                    <div class="empty">
+                        <img src="{{ art() }}" alt="">
+                        <strong>אין אימונים קרובים</strong>
+                        <p>אפשר להירשם לאימונים בשבועיים הקרובים.</p>
+                        <div class="form-actions" style="justify-content:center">
+                            <a class="btn btn-primary" href="{{ url_for('trainee.schedule') }}">ללוח האימונים</a>
+                        </div>
+                    </div>
+                {% endif %}
+            </section>
+        {% endif %}
+    </div>
+
+    <aside class="stack">
+        {# הצהרת בריאות - אפשר לאשר כאן אם לא אושרה ברישום #}
+        {% if not status.health_ok %}
+            <section class="panel">
+                <h3>הצהרת בריאות</h3>
+                <p class="muted small" style="margin: 6px 0 16px">בלי הצהרה חתומה המנוי לא בתוקף, גם אם שילמת.</p>
+                <form method="post" action="{{ url_for('trainee.sign_health_declaration') }}">
+                    <label class="check">
+                        <input type="checkbox" name="confirm" value="1" required>
+                        <span>אני מצהיר/ה שמצב בריאותי מאפשר פעילות גופנית.</span>
+                    </label>
+                    <div class="form-actions"><button class="btn btn-primary btn-block" type="submit">אישור ההצהרה</button></div>
+                </form>
+            </section>
+        {% endif %}
+
+        <section class="panel">
+            <h3>{{ 'הארכת המנוי' if status.paid_today else 'רכישת מנוי' }}</h3>
+            <p class="muted small" style="margin: 6px 0 16px">
+                {% if status.paid_today %}מנוי חדש יתחיל ביום שאחרי סיום המנוי הנוכחי, כך שלא מפסידים ימים.
+                {% else %}מנוי חודשי או שנתי, שמתחיל היום.{% endif %}
+            </p>
+            <a class="btn btn-secondary btn-block" href="{{ url_for('trainee.purchase') }}">למסלולים ולמחירים</a>
+        </section>
+
+        <section class="panel">
+            <h3>היסטוריית רכישות</h3>
+            {% if status.periods %}
+                <div class="table-wrap" style="margin-top: 12px">
+                    <table class="table">
+                        <thead><tr><th>מסלול</th><th>תקופה</th><th>שולם</th></tr></thead>
+                        <tbody>
+                        {% for p in status.periods|reverse %}
+                            <tr>
+                                <td>{{ p.Plan_Name }}</td>
+                                <td class="num small nowrap">{{ p.Start_Date|date }}<br><span class="muted">עד</span> {{ p.Last_Day|date }}</td>
+                                <td class="num">{{ p.Amount_Paid|money }}</td>
+                            </tr>
+                        {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <p class="muted small" style="margin-top: 6px">עדיין אין רכישות.</p>
+            {% endif %}
+        </section>
+    </aside>
+</div>
+{% endblock %}

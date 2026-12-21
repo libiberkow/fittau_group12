@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% from "_macros.html" import meter, session_title, tile_art %}
+{% block title %}לוח אימונים{% endblock %}
+{% block head %}
+<div class="page-head">
+    <div>
+        <h1>לוח אימונים</h1>
+        <p>
+            {% if open_slots %}בשבוע הזה יש {{ open_slots }} מועדים עתידיים שעוד לא נקבע בהם אימון.
+            {% else %}כל המועדים העתידיים בשבוע הזה נקבעו.{% endif %}
+        </p>
+    </div>
+    <div class="actions">
+        <div class="week-nav">
+            <a class="btn btn-outline btn-sm" href="{{ url_for('manager.schedule', week=prev_week.isoformat()) }}" aria-label="השבוע הקודם">השבוע הקודם</a>
+            <span class="range"><span class="ltr">{{ start|date }} – {{ end|date }}</span></span>
+            <a class="btn btn-outline btn-sm" href="{{ url_for('manager.schedule', week=next_week.isoformat()) }}" aria-label="השבוע הבא">השבוע הבא</a>
+        </div>
+        <a class="btn btn-primary" href="{{ url_for('manager.plan_week', week=start.isoformat()) }}">קביעת השבוע כולו</a>
+    </div>
+</div>
+{% endblock %}
+{% block content %}
+<div class="legend" aria-hidden="true">
+    <span><i style="background: var(--electric)"></i>הפס בצד האימון מתמלא לפי מספר הנרשמים</span>
+    <span><img src="{{ art('HYROX') }}" alt="" width="20" height="20">אימון מיוחד מסומן באיור של הסוג</span>
+    <span><i style="box-shadow: inset 0 0 0 1.5px var(--lilac)"></i>מועד שעוד לא נקבע בו אימון</span>
+</div>
+
+<div class="board-scroll">
+    <div class="board">
+        {% for day in days %}
+            <div class="day-col {{ 'is-today' if day.is_today }}">
+                <div class="day-head"><span class="daynum">{{ day.date.day }}</span><div><strong>{{ day.date|weekday }}</strong><br><span>{{ day.date|month }}</span></div></div>
+                {% for cell in day.cells %}
+                    {% set s = cell.session %}
+                    {% if s %}
+                        <article class="tile {{ 'is-special has-art' if s.Special_Name }} {{ 'is-past' if not s.Is_Future }}">
+                            {{ meter(s) }}{{ tile_art(s) }}
+                            <div class="tile-time"><span class="ltr">{{ s.Start_Time|hhmm }}–{{ s.End_Time|hhmm }}</span></div>
+                            <div class="tile-title">{{ session_title(s) }}</div>
+                            <div class="tile-meta">{{ s.Trainer_F_Name }} {{ s.Trainer_L_Name }}</div>
+                            <div class="tile-foot">
+                                <span class="spots"><strong>{{ s.Active_Count }}</strong>/{{ s.Capacity }}</span>
+                                <a class="btn btn-outline btn-sm" href="{{ url_for('manager.edit_session', session_date=s.Session_Date.isoformat(), slot_id=s.Slot_ID) }}">
+                                    {{ 'עריכה' if s.Is_Future else 'פרטים' }}</a>
+                            </div>
+                        </article>
+                    {% else %}
+                        <div class="tile-empty">
+                            <div class="tile-time">{{ cell.slot.Start_Time|hhmm }}</div>
+                            <div class="small">{{ 'מועד מיוחד' if cell.slot.Slot_Type == 'מיוחד' else 'מועד רגיל' }}, לא נקבע</div>
+                            {% if cell.can_schedule %}
+                                <div class="tile-foot">
+                                    <a class="btn btn-secondary btn-sm" href="{{ url_for('manager.new_session', date=day.date.isoformat(), slot_id=cell.slot.Slot_ID) }}">קביעת אימון</a>
+                                </div>
+                            {% endif %}
+                        </div>
+                    {% endif %}
+                {% endfor %}
+            </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

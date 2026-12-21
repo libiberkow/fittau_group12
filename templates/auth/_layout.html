@@ -1,0 +1,18 @@
+{# מבנה משותף למסכי ההתחברות והרישום: פס סגול בצד ותיבת טופס #}
+{% extends "base.html" %}
+{% block body %}
+<div class="auth">
+    <main class="auth-main" id="main" tabindex="-1">
+        <div class="auth-box {% block box_class %}{% endblock %}">
+            <img class="logo" src="{{ url_for('static', filename='logo.png') }}" alt="FITTAU">
+            {% include "_flashes.html" %}
+            {% block content %}{% endblock %}
+        </div>
+    </main>
+    <aside class="auth-side" aria-hidden="true">
+        <img class="people" src="{{ url_for('static', filename='img/crossfit-people.png') }}" alt="">
+        <h2>26 אימונים בשבוע. אחד מהם מחכה לך.</h2>
+        <p>22 אימונים רגילים ו-4 אימונים מיוחדים בכל שבוע. נרשמים עד 14 יום מראש, ישירות מהאתר.</p>
+    </aside>
+</div>
+{% endblock %}

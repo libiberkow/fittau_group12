@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+{% from "_macros.html" import meter, session_title, tile_art %}
+{% block title %}לוח אימונים{% endblock %}
+{% block head %}
+<div class="page-head">
+    <div>
+        <h1>לוח אימונים</h1>
+        <p>האימונים של 14 הימים הקרובים. אפשר להירשם לעד {{ limit }} אימונים רגילים בשבוע, ולשני אימונים מיוחדים בחודש בלי תשלום.</p>
+    </div>
+</div>
+{% endblock %}
+{% block content %}
+<div class="legend" aria-hidden="true">
+    <span><i style="background: var(--electric)"></i>הפס בצד האימון מתמלא לפי מספר הנרשמים</span>
+    <span><img src="{{ art('HYROX') }}" alt="" width="20" height="20">אימון מיוחד מסומן באיור של הסוג</span>
+</div>
+
+{% for day, sessions in days %}
+    <section class="day-group">
+        <div class="day-label">
+            <div class="daynum">{{ day.day }}</div>
+            <div><div class="dayname">יום {{ day|weekday }}</div><div class="month">{{ day|month }} {{ day.year }}</div></div>
+        </div>
+        <div class="tiles">
+            {% for s in sessions %}
+                <article class="tile {{ 'is-special has-art' if s.Special_Name }}">
+                    {{ meter(s) }}{{ tile_art(s) }}
+                    <div class="tile-time"><span class="ltr">{{ s.Start_Time|hhmm }}–{{ s.End_Time|hhmm }}</span></div>
+                    <div class="tile-title">{{ session_title(s) }}</div>
+                    <div class="tile-meta">
+                        עם {{ s.Trainer_F_Name }} {{ s.Trainer_L_Name }}
+                        {% if s.Special_Name and s.My_State == 'open' %}
+                            <br>{{ 'ללא תשלום' if s.Will_Be_Free else 'בתשלום ' ~ (s.Special_Price|money) }}
+                        {% endif %}
+                    </div>
+                    <div class="tile-foot">
+                        <span class="spots"><strong>{{ s.Free_Spots }}</strong> מתוך {{ s.Capacity }} פנויים</span>
+
+                        {% if s.My_State == 'registered' %}
+                            <form method="post" action="{{ url_for('trainee.cancel_registration') }}" class="inline"
+                                  onsubmit="return confirm('לבטל את ההרשמה? אחרי ביטול אי אפשר להירשם שוב לאותו אימון.');">
+                                <input type="hidden" name="session_date" value="{{ s.Session_Date.isoformat() }}">
+                                <input type="hidden" name="slot_id" value="{{ s.Slot_ID }}">
+                                <input type="hidden" name="back" value="schedule">
+                                <span class="badge badge-solid">רשום/ה</span>
+                                <button class="btn btn-danger btn-sm" type="submit">ביטול</button>
+                            </form>
+                        {% elif s.My_State == 'open' %}
+                            <form method="post" action="{{ url_for('trainee.register_session') }}" class="inline">
+                                <input type="hidden" name="session_date" value="{{ s.Session_Date.isoformat() }}">
+                                <input type="hidden" name="slot_id" value="{{ s.Slot_ID }}">
+                                <button class="btn btn-primary btn-sm" type="submit">הרשמה</button>
+                            </form>
+                        {% elif s.My_State == 'cancelled' %}
+                            <span class="badge badge-outline" title="אחרי ביטול אי אפשר להירשם שוב">ביטלת</span>
+                        {% elif s.My_State == 'full' %}
+                            <span class="badge badge-outline">מלא</span>
+                        {% elif s.My_State == 'quota' %}
+                            <span class="badge badge-outline" title="כבר יש לך {{ limit }} אימונים רגילים בשבוע הזה">מכסה שבועית מלאה</span>
+                        {% elif s.My_State == 'not_covered' %}
+                            <span class="badge badge-outline" title="המנוי שלך לא בתוקף בתאריך הזה">מחוץ לתקופת המנוי</span>
+                        {% endif %}
+                    </div>
+                </article>
+            {% endfor %}
+        </div>
+    </section>
+{% else %}
+    <div class="panel empty">
+        <img src="{{ art('POWER HOUR') }}" alt="">
+        <strong>אין אימונים בשבועיים הקרובים</strong>
+        <p>הסטודיו עוד לא פרסם את הלוח. כדאי לבדוק שוב בהמשך.</p>
+    </div>
+{% endfor %}
+{% endblock %}

@@ -1,0 +1,66 @@
+{% extends "auth/_layout.html" %}
+{% block title %}הרשמה{% endblock %}
+{% block box_class %}wide{% endblock %}
+{% block content %}
+    <h1>הרשמה למערכת</h1>
+    <p class="lead">אחרי ההרשמה מנהל הסטודיו מאשר את החשבון, ואז אפשר לרכוש מנוי.</p>
+    <form method="post" action="{{ url_for('auth.register') }}">
+        <div class="form-grid">
+            <div class="field">
+                <label for="first_name">שם פרטי</label>
+                <input type="text" id="first_name" name="first_name" value="{{ form.first_name }}" maxlength="45" required>
+            </div>
+            <div class="field">
+                <label for="last_name">שם משפחה</label>
+                <input type="text" id="last_name" name="last_name" value="{{ form.last_name }}" maxlength="45" required>
+            </div>
+            <div class="field">
+                <label for="trainee_id">תעודת זהות</label>
+                <input type="text" id="trainee_id" name="trainee_id" value="{{ form.trainee_id }}" inputmode="numeric" pattern="\d{9}" maxlength="9" title="9 ספרות" dir="ltr" required>
+            </div>
+            <div class="field">
+                <label for="birth_date">תאריך לידה</label>
+                <input type="date" id="birth_date" name="birth_date" value="{{ form.birth_date }}" max="{{ today.isoformat() }}" required>
+            </div>
+            <div class="field">
+                <label for="email">דוא"ל</label>
+                <input type="email" id="email" name="email" value="{{ form.email }}" maxlength="100" autocomplete="email" dir="ltr" required>
+            </div>
+            <div class="field">
+                <label for="phone">טלפון</label>
+                <input type="tel" id="phone" name="phone" value="{{ form.phone }}" maxlength="45" placeholder="050-1234567" dir="ltr" required>
+            </div>
+            <div class="field">
+                <label for="city">עיר</label>
+                <input type="text" id="city" name="city" value="{{ form.city }}" maxlength="45" required>
+            </div>
+            <div class="field">
+                <label for="street">רחוב</label>
+                <input type="text" id="street" name="street" value="{{ form.street }}" maxlength="45" required>
+            </div>
+            <div class="field">
+                <label for="house_number">מספר בית</label>
+                <input type="text" id="house_number" name="house_number" value="{{ form.house_number }}" maxlength="45" required>
+            </div>
+            <div></div>
+            <div class="field">
+                <label for="password">סיסמה</label>
+                <input type="password" id="password" name="password" minlength="6" autocomplete="new-password" dir="ltr" required>
+                <span class="hint">לפחות 6 תווים</span>
+            </div>
+            <div class="field">
+                <label for="password2">אימות סיסמה</label>
+                <input type="password" id="password2" name="password2" minlength="6" autocomplete="new-password" dir="ltr" required>
+            </div>
+            <label class="check full">
+                <input type="checkbox" name="health_declaration" value="1">
+                <span>אני מצהיר/ה שמצב בריאותי מאפשר פעילות גופנית. אפשר גם לאשר את ההצהרה מאוחר יותר, אבל בלעדיה המנוי לא יהיה בתוקף.</span>
+            </label>
+        </div>
+        <div class="form-actions">
+            <button class="btn btn-primary" type="submit">הרשמה</button>
+            <a href="{{ url_for('auth.login') }}">כבר יש לי חשבון</a>
+            <a href="{{ url_for('home') }}">חזרה לאתר הסטודיו</a>
+        </div>
+    </form>
+{% endblock %}

@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% from "_macros.html" import status_badge %}
+{% block title %}מנויים{% endblock %}
+{% block head %}
+<div class="page-head">
+    <div>
+        <h1>מנויים</h1>
+        <p>כל המתאמנים הרשומים. לחיצה על שם פותחת את הפרטים המלאים.</p>
+    </div>
+</div>
+{% endblock %}
+{% block content %}
+<section class="panel">
+    <form method="get" class="panel-head" style="align-items: center">
+        <div class="chips">
+            {% set tabs = [('', 'כולם', counts.active + counts.inactive + counts.pending),
+                           ('active', 'בתוקף', counts.active),
+                           ('inactive', 'לא בתוקף', counts.inactive),
+                           ('pending', 'ממתינים לאישור', counts.pending)] %}
+            {% for value, label, n in tabs %}
+                <a class="btn btn-sm {{ 'btn-primary' if status_filter == value else 'btn-secondary' }}"
+                   href="{{ url_for('manager.trainees', status=value or None, q=search or None) }}">{{ label }} ({{ n }})</a>
+            {% endfor %}
+        </div>
+        <div style="display: flex; gap: 8px; min-width: min(100%, 360px)">
+            <input type="search" name="q" value="{{ search }}" placeholder="חיפוש לפי שם, ת.ז או דוא&quot;ל" aria-label="חיפוש">
+            {% if status_filter %}<input type="hidden" name="status" value="{{ status_filter }}">{% endif %}
+            <button class="btn btn-secondary" type="submit">חיפוש</button>
+        </div>
+    </form>
+
+    {% if trainees %}
+        <div class="table-wrap">
+            <table class="table">
+                <thead><tr><th>שם</th><th>ת.ז</th><th>דוא"ל</th><th>טלפון</th><th>נרשם/ה</th><th>מנוי</th></tr></thead>
+                <tbody>
+                {% for t in trainees %}
+                    <tr>
+                        <td><a href="{{ url_for('manager.trainee_detail', trainee_id=t.Trainee_ID) }}">{{ t.F_Name }} {{ t.L_Name }}</a></td>
+                        <td class="num">{{ t.Trainee_ID }}</td>
+                        <td><span class="ltr">{{ t.Email }}</span></td>
+                        <td class="num"><span class="ltr">{{ t.Phone }}</span></td>
+                        <td class="num">{{ t.Registration_Date|date }}</td>
+                        <td>{{ status_badge(t.Status) }}</td>
+                    </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <div class="empty"><strong>לא נמצאו מתאמנים</strong><p>אפשר לנסות חיפוש אחר.</p></div>
+    {% endif %}
+</section>
+{% endblock %}

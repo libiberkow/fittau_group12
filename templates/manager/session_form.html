@@ -1,0 +1,123 @@
+{# משמש גם לקביעת אימון חדש (sess=None) וגם לעריכת אימון קיים #}
+{% extends "base.html" %}
+{% from "_macros.html" import session_title %}
+{% set is_special = slot.Slot_Type == 'מיוחד' %}
+{% set editable = sess is none or sess.Is_Future %}
+{% block title %}{{ 'קביעת אימון' if sess is none else 'אימון' }}{% endblock %}
+{% block page_class %}page-narrow{% endblock %}
+{% block head %}
+<div class="page-head">
+    <div>
+        <p class="crumb"><a href="{{ back }}">לוח אימונים</a></p>
+        <h1>{{ 'קביעת אימון' if sess is none else ('עריכת אימון' if editable else 'פרטי אימון') }}</h1>
+        <p>{{ 'אימון מיוחד' if is_special else 'WOD (אימון רגיל)' }} ביום {{ session_date|weekday }}, {{ session_date|date }},
+           בשעה <span class="ltr">{{ slot.Start_Time|hhmm }}{% if sess %}–{{ sess.End_Time|hhmm }}{% endif %}</span></p>
+    </div>
+</div>
+{% endblock %}
+{% block content %}
+{% if sess %}
+    <div class="stats" style="margin-bottom: 24px">
+        <div class="stat"><span class="value num">{{ sess.Active_Count }}/{{ sess.Capacity }}</span><span class="label">נרשמים</span></div>
+        <div class="stat"><span class="value text">{{ sess.Trainer_F_Name }} {{ sess.Trainer_L_Name }}</span><span class="label">מאמן/ת</span></div>
+        <div class="stat"><span class="value text">{{ sess.Manager_F_Name }} {{ sess.Manager_L_Name }}</span><span class="label">שובץ על ידי</span></div>
+    </div>
+{% endif %}
+
+{% if editable %}
+<section class="panel">
+    <h3>{{ 'שיבוץ' if sess is none else 'החלפת מאמן' ~ (' או סוג' if is_special else '') }}</h3>
+    {% if sess %}<p class="muted small" style="margin-top: 4px">ההרשמות של המתאמנים נשמרות. כמנהל/ת שמבצע/ת את השינוי, השם שלך יישמר כמי ששיבץ.</p>{% endif %}
+    <form method="post" style="margin-top: 16px">
+        <input type="hidden" name="date" value="{{ session_date.isoformat() }}">
+        <input type="hidden" name="slot_id" value="{{ slot.Slot_ID }}">
+        <div class="form-grid">
+            {% if is_special %}
+                <div class="field">
+                    <label for="special_name">סוג האימון</label>
+                    {% set locked = sess and sess.Active_Count > 0 %}
+                    <select id="special_name" name="special_name" required {{ 'disabled' if locked }}>
+                        <option value="">בחירת סוג…</option>
+                        {% for t in types %}
+                            <option value="{{ t.Special_Name }}" {{ 'selected' if sess and sess.Special_Name == t.Special_Name }}>
+                                {{ t.Special_Name }} (קושי {{ t.Difficulty }}, עד {{ t.Max_Participants }})</option>
+                        {% endfor %}
+                    </select>
+                    {% if locked %}
+                        <input type="hidden" name="special_name" value="{{ sess.Special_Name }}">
+                        <span class="hint">יש לאימון הרשמות פעילות, ולכן אי אפשר לשנות את הסוג.</span>
+                    {% else %}
+                        <span class="hint">מוצגים רק סוגים שיש להם מאמן פעיל מוסמך.</span>
+                    {% endif %}
+                </div>
+            {% endif %}
+            <div class="field {{ '' if is_special else 'full' }}">
+                <label for="trainer_id">מאמן/ת</label>
+                <select id="trainer_id" name="trainer_id" required>
+                    <option value="">בחירת מאמן/ת…</option>
+                    {% for t in trainers %}
+                        <option value="{{ t.Trainer_ID }}" data-certs="{{ t.Certs|join('|') }}"
+                                {{ 'selected' if sess and sess.Trainer_ID == t.Trainer_ID }}>{{ t.F_Name }} {{ t.L_Name }}</option>
+                    {% endfor %}
+                </select>
+                {% if is_special %}<span class="hint">מוצגים רק מאמנים שמוסמכים לסוג שנבחר.</span>{% endif %}
+            </div>
+        </div>
+        <div class="form-actions">
+            <button class="btn btn-primary" type="submit">{{ 'קביעת האימון' if sess is none else 'שמירת השינויים' }}</button>
+            <a class="btn btn-outline" href="{{ back }}">ביטול</a>
+        </div>
+    </form>
+</section>
+{% endif %}
+
+{% if sess %}
+<section class="panel">
+    <div class="panel-head"><h3>נרשמים</h3><span class="muted small">הרשמות פעילות בלבד</span></div>
+    {% if registrations %}
+        <div class="table-wrap">
+            <table class="table">
+                <thead><tr><th>שם</th><th>טלפון</th><th>נרשם/ה ב-</th><th>תשלום</th></tr></thead>
+                <tbody>
+                {% for r in registrations %}
+                    <tr>
+                        <td><a href="{{ url_for('manager.trainee_detail', trainee_id=r.Trainee_ID) }}">{{ r.F_Name }} {{ r.L_Name }}</a></td>
+                        <td class="num"><span class="ltr">{{ r.Phone }}</span></td>
+                        <td class="num small nowrap"><span class="ltr">{{ r.Registration_Time|datetime }}</span></td>
+                        <td class="num">{{ r.Amount_Paid|money if r.Is_Paid else 'ללא' }}</td>
+                    </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <p class="muted">אין נרשמים לאימון הזה.</p>
+    {% endif %}
+</section>
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+{% if is_special and editable %}
+<script>
+    // מסנן את רשימת המאמנים לפי סוג האימון שנבחר: רק מאמנים מוסמכים.
+    // (השרת בודק את זה שוב בשמירה, זו רק נוחות.)
+    (function () {
+        var typeSelect = document.getElementById("special_name");
+        var trainerSelect = document.getElementById("trainer_id");
+        function filterTrainers() {
+            var type = typeSelect.value;
+            Array.prototype.forEach.call(trainerSelect.options, function (option) {
+                if (!option.value) return;
+                var certified = option.dataset.certs.split("|").indexOf(type) !== -1;
+                option.hidden = !certified;
+                option.disabled = !certified;
+                if (!certified && option.selected) trainerSelect.value = "";
+            });
+        }
+        typeSelect.addEventListener("change", filterTrainers);
+        filterTrainers();
+    })();
+</script>
+{% endif %}
+{% endblock %}

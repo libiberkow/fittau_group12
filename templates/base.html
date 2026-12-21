@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}{% endblock %} | FITTAU</title>
+    <link rel="icon" href="{{ url_for('static', filename='favicon.png') }}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;600;700&family=Karantina:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<a class="skip-link" href="#main">דילוג לתוכן הראשי</a>
+{% block body %}
+    {# תפריט עליון - הקישורים תלויים בתפקיד של המשתמש המחובר #}
+    {% set nav_trainee = [
+        ('trainee.home', 'המנוי שלי'),
+        ('trainee.schedule', 'לוח אימונים'),
+        ('trainee.my_sessions', 'האימונים שלי'),
+        ('trainee.purchase', 'רכישת מנוי'),
+    ] %}
+    {% set nav_manager = [
+        ('manager.home', 'ראשי'),
+        ('manager.schedule', 'לוח אימונים'),
+        ('manager.trainees', 'מנויים'),
+        ('manager.approvals', 'אישור משתמשים'),
+        ('manager.trainers', 'מאמנים'),
+        ('manager.special_types', 'סוגי אימונים'),
+        ('manager.plans', 'מחירים'),
+        ('reports.index', 'דוחות'),
+    ] %}
+    {% set nav = nav_manager if current_role == 'manager' else nav_trainee %}
+    {# קישור פעיל: לפי ה-endpoint, וגם לדפי משנה (למשל פרטי מנוי תחת "מנויים") #}
+    {% set active_map = {
+        'manager.trainee_detail': 'manager.trainees',
+        'manager.remove_trainer': 'manager.trainers',
+        'manager.new_session': 'manager.schedule',
+        'manager.edit_session': 'manager.schedule',
+        'manager.plan_week': 'manager.schedule',
+        'reports.report': 'reports.index',
+        'trainee.register_session': 'trainee.schedule',
+    } %}
+    {% set active_endpoint = active_map.get(request.endpoint, request.endpoint) %}
+
+    <header class="topbar">
+        <div class="topbar-inner">
+            <a class="brand" href="{{ url_for('home') }}" aria-label="FITTAU - דף הבית">
+                <img src="{{ url_for('static', filename='logo.png') }}" alt="FITTAU">
+            </a>
+            <nav class="nav" aria-label="תפריט ראשי">
+                {% for endpoint, label in nav %}
+                    <a href="{{ url_for(endpoint) }}" class="{{ 'active' if active_endpoint == endpoint }}"
+                       {% if active_endpoint == endpoint %}aria-current="page"{% endif %}>{{ label }}</a>
+                {% endfor %}
+            </nav>
+            <div class="user">
+                <span>שלום, <strong>{{ current_name }}</strong></span>
+                <a class="btn btn-outline btn-sm" href="{{ url_for('auth.logout') }}">התנתקות</a>
+            </div>
+        </div>
+    </header>
+
+    <main class="page {% block page_class %}{% endblock %}" id="main" tabindex="-1">
+        {# רצועת הכותרת הכהה של המסך (כותרת, הסבר ופעולות) #}
+        {% block head %}{% endblock %}
+        {% include "_flashes.html" %}
+        {% block content %}{% endblock %}
+    </main>
+{% endblock %}
+{% block scripts %}{% endblock %}
+</body>
+</html>

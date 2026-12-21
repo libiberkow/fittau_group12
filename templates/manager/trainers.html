@@ -1,0 +1,96 @@
+{% extends "base.html" %}
+{% block title %}מאמנים{% endblock %}
+{% block head %}
+<div class="page-head">
+    <div>
+        <h1>מאמנים והסמכות</h1>
+        <p>אימון מיוחד אפשר לשבץ רק למאמן פעיל שמוסמך לסוג שלו.</p>
+    </div>
+</div>
+{% endblock %}
+{% block content %}
+<div class="grid grid-sidebar">
+    <section class="panel">
+        <div class="table-wrap">
+            <table class="table">
+                <thead><tr><th>מאמן/ת</th><th>הסמכות לאימונים מיוחדים</th><th>אימונים עתידיים</th><th></th></tr></thead>
+                <tbody>
+                {% for t in trainers %}
+                    {% set removed = t.Removal_Date is not none %}
+                    <tr class="{{ 'is-muted' if removed }}">
+                        <td>
+                            <strong>{{ t.F_Name }} {{ t.L_Name }}</strong>
+                            <div class="muted small num">ת.ז {{ t.Trainer_ID }}</div>
+                            <div class="muted small num"><span class="ltr">{{ t.Phone }}</span></div>
+                            {% if removed %}<span class="badge badge-outline">הוסר/ה ב-{{ t.Removal_Date|date }}</span>{% endif %}
+                        </td>
+                        <td>
+                            <div class="chips">
+                                {% for cert in t.Certs %}
+                                    {% if removed %}
+                                        <span class="chip" style="padding-inline-end: 10px"><img src="{{ art(cert) }}" alt="">{{ cert }}</span>
+                                    {% else %}
+                                        <form method="post" action="{{ url_for('manager.remove_certification', trainer_id=t.Trainer_ID) }}" class="chip">
+                                            <img src="{{ art(cert) }}" alt="">{{ cert }}
+                                            <input type="hidden" name="special_name" value="{{ cert }}">
+                                            <button type="submit" title="הסרת ההסמכה ל-{{ cert }}" aria-label="הסרת ההסמכה ל-{{ cert }}">×</button>
+                                        </form>
+                                    {% endif %}
+                                {% else %}
+                                    <span class="muted small">אין הסמכות</span>
+                                {% endfor %}
+                            </div>
+                            {% if not removed and t.Missing_Certs %}
+                                <form method="post" action="{{ url_for('manager.add_certification', trainer_id=t.Trainer_ID) }}"
+                                      style="display: flex; gap: 8px; margin-top: 8px; max-width: 300px">
+                                    <select name="special_name" class="input-sm" aria-label="סוג אימון להסמכה" required>
+                                        <option value="">הוספת הסמכה…</option>
+                                        {% for name in t.Missing_Certs %}<option value="{{ name }}">{{ name }}</option>{% endfor %}
+                                    </select>
+                                    <button class="btn btn-secondary btn-sm" type="submit">הוספה</button>
+                                </form>
+                            {% endif %}
+                        </td>
+                        <td class="num">{{ t.Future_Sessions }}</td>
+                        <td class="actions-cell">
+                            {% if not removed %}
+                                <a class="btn btn-danger btn-sm" href="{{ url_for('manager.remove_trainer', trainer_id=t.Trainer_ID) }}">הסרה מהסטודיו</a>
+                            {% endif %}
+                        </td>
+                    </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <aside class="panel">
+        <h3>הוספת מאמן/ת</h3>
+        <form method="post" style="margin-top: 16px">
+            <div class="form-grid" style="grid-template-columns: 1fr">
+                <div class="field">
+                    <label for="first_name">שם פרטי</label>
+                    <input type="text" id="first_name" name="first_name" value="{{ form.first_name }}" maxlength="45" required>
+                </div>
+                <div class="field">
+                    <label for="last_name">שם משפחה</label>
+                    <input type="text" id="last_name" name="last_name" value="{{ form.last_name }}" maxlength="45" required>
+                </div>
+                <div class="field">
+                    <label for="trainer_id">תעודת זהות</label>
+                    <input type="text" id="trainer_id" name="trainer_id" value="{{ form.trainer_id }}" inputmode="numeric" pattern="\d{9}" maxlength="9" title="9 ספרות" dir="ltr" required>
+                </div>
+                <div class="field">
+                    <label for="phone">טלפון</label>
+                    <input type="tel" id="phone" name="phone" value="{{ form.phone }}" maxlength="45" dir="ltr" required>
+                </div>
+                <div class="field">
+                    <label for="birth_date">תאריך לידה</label>
+                    <input type="date" id="birth_date" name="birth_date" value="{{ form.birth_date }}" required>
+                </div>
+            </div>
+            <div class="form-actions"><button class="btn btn-primary btn-block" type="submit">הוספת מאמן/ת</button></div>
+        </form>
+    </aside>
+</div>
+{% endblock %}

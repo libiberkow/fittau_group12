@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}רכישת מנוי{% endblock %}
+{% block page_class %}page-narrow{% endblock %}
+{% block head %}
+<div class="page-head">
+    <div>
+        <h1>רכישת מנוי</h1>
+        {% if has_current %}
+            <p>יש לך מנוי שעוד לא הסתיים, ולכן המנוי החדש יתחיל ב-{{ start|date }}, ביום שאחרי סיום התקופה האחרונה.</p>
+        {% else %}
+            <p>המנוי מתחיל היום, {{ start|date }}.</p>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
+{% block content %}
+<div class="grid grid-2">
+    {% for plan in plans %}
+        <section class="panel">
+            <div class="panel-head">
+                <h2>מנוי {{ plan.Plan_Name }}</h2>
+                <span class="badge badge-soft">{{ plan.Duration_Months }} {{ 'חודש' if plan.Duration_Months == 1 else 'חודשים' }}</span>
+            </div>
+            <div class="stat" style="border: 0; padding: 0">
+                <span class="value">{{ plan.Price|money }}</span>
+                {% if plan.Duration_Months > 1 %}
+                    <span class="label muted small">{{ (plan.Price / plan.Duration_Months)|money }} לחודש בממוצע</span>
+                {% else %}
+                    <span class="label muted small">תשלום אחד לחודש</span>
+                {% endif %}
+            </div>
+            <p class="note" style="margin: 16px 0 0">בתוקף מ-{{ plan.Start_Date|date }} עד {{ plan.Last_Day|date }}, כולל.</p>
+            <form method="post" class="form-actions">
+                <input type="hidden" name="plan_name" value="{{ plan.Plan_Name }}">
+                <button class="btn {{ 'btn-primary' if plan.Duration_Months > 1 else 'btn-secondary' }} btn-block" type="submit">
+                    רכישת מנוי {{ plan.Plan_Name }} ב-{{ plan.Price|money }}
+                </button>
+            </form>
+        </section>
+    {% endfor %}
+</div>
+<p class="muted small" style="margin-top: 16px">התשלום נשמר במערכת לפי המחיר הנוכחי. בפרויקט אין חיוב כספי אמיתי.</p>
+{% endblock %}

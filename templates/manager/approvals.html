@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block title %}אישור משתמשים{% endblock %}
+{% block head %}
+<div class="page-head">
+    <div>
+        <h1>אישור משתמשים</h1>
+        <p>מתאמנים שנרשמו למערכת. אחרי האישור הם יכולים להתחבר ולרכוש מנוי.</p>
+    </div>
+</div>
+{% endblock %}
+{% block content %}
+<section class="panel">
+    {% if pending %}
+        <div class="table-wrap">
+            <table class="table">
+                <thead><tr><th>שם</th><th>ת.ז</th><th>דוא"ל</th><th>טלפון</th><th>עיר</th><th>נרשם/ה</th><th>הצהרת בריאות</th><th></th></tr></thead>
+                <tbody>
+                {% for t in pending %}
+                    <tr>
+                        <td><a href="{{ url_for('manager.trainee_detail', trainee_id=t.Trainee_ID) }}">{{ t.F_Name }} {{ t.L_Name }}</a></td>
+                        <td class="num">{{ t.Trainee_ID }}</td>
+                        <td><span class="ltr">{{ t.Email }}</span></td>
+                        <td class="num"><span class="ltr">{{ t.Phone }}</span></td>
+                        <td>{{ t.City }}</td>
+                        <td class="num">{{ t.Registration_Date|date }}</td>
+                        <td>{% if t.Health_Declaration %}<span class="badge badge-soft">חתומה</span>{% else %}<span class="badge badge-outline">לא חתומה</span>{% endif %}</td>
+                        <td class="actions-cell">
+                            <form method="post" action="{{ url_for('manager.approve', trainee_id=t.Trainee_ID) }}" class="inline">
+                                <button class="btn btn-primary btn-sm" type="submit">אישור</button>
+                            </form>
+                        </td>
+                    </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <div class="empty">
+            <img src="{{ art('generic') }}" alt="">
+            <strong>אין משתמשים שממתינים לאישור</strong>
+            <p>משתמשים חדשים שיירשמו יופיעו כאן.</p>
+        </div>
+    {% endif %}
+</section>
+{% endblock %}

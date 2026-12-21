@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}מחירי מסלולים{% endblock %}
+{% block page_class %}page-narrow{% endblock %}
+{% block head %}
+<div class="page-head">
+    <div>
+        <h1>מחירי מסלולים</h1>
+        <p>המחיר החדש חל על רכישות מעכשיו. רכישות קודמות שמורות עם הסכום ששולם בפועל.</p>
+    </div>
+</div>
+{% endblock %}
+{% block content %}
+<div class="grid grid-2">
+    {% for p in plans %}
+        <section class="panel">
+            <div class="panel-head">
+                <h2>מנוי {{ p.Plan_Name }}</h2>
+                <span class="badge badge-soft">{{ p.Duration_Months }} {{ 'חודש' if p.Duration_Months == 1 else 'חודשים' }}</span>
+            </div>
+            <form method="post">
+                <input type="hidden" name="plan_name" value="{{ p.Plan_Name }}">
+                <div class="field">
+                    <label for="price-{{ loop.index }}">מחיר (₪)</label>
+                    <input type="number" id="price-{{ loop.index }}" name="price" min="0" step="1" value="{{ '%g'|format(p.Price) }}" required>
+                </div>
+                <div class="form-actions"><button class="btn btn-primary" type="submit">עדכון המחיר</button></div>
+            </form>
+            <p class="muted small" style="margin-top: 16px">{{ p.Purchases }} רכישות עד היום, בסך {{ p.Income|money }}.</p>
+        </section>
+    {% endfor %}
+</div>
+{% endblock %}

@@ -1,0 +1,106 @@
+{% extends "base.html" %}
+{% from "_macros.html" import session_title, registration_badge %}
+{% block title %}{{ trainee.F_Name }} {{ trainee.L_Name }}{% endblock %}
+{% block head %}
+<div class="page-head">
+    <div>
+        <p class="crumb"><a href="{{ url_for('manager.trainees') }}">מנויים</a></p>
+        <h1>{{ trainee.F_Name }} {{ trainee.L_Name }}</h1>
+    </div>
+    <div class="actions">
+        {% if trainee.Approved != 1 %}
+            <form method="post" action="{{ url_for('manager.approve', trainee_id=trainee.Trainee_ID) }}">
+                <input type="hidden" name="back" value="detail">
+                <button class="btn btn-primary" type="submit">אישור המשתמש</button>
+            </form>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
+{% block content %}
+<div class="grid grid-sidebar">
+    <div class="stack">
+        <section class="member-card {{ '' if status.valid else 'is-inactive' }}">
+            <img class="card-art" src="{{ art() }}" alt="">
+            <div>
+                {% if trainee.Approved != 1 %}
+                    <div class="state">ממתין לאישור</div>
+                    <div class="until">המשתמש לא יכול להתחבר עד שמנהל יאשר אותו.</div>
+                {% elif status.valid %}
+                    <div class="state">בתוקף</div>
+                    <div class="until">עד {{ status.valid_until|date }}, כולל</div>
+                {% else %}
+                    <div class="state">לא בתוקף</div>
+                    <div class="until">{{ status.reason }}</div>
+                {% endif %}
+            </div>
+            <div class="row">
+                <div>הצהרת בריאות<strong>{{ 'חתומה' if status.health_ok else 'לא חתומה' }}</strong></div>
+                <div>רכישות<strong>{{ status.periods|length }}</strong></div>
+                <div>הרשמות לאימונים<strong>{{ registrations|length }}</strong></div>
+            </div>
+        </section>
+
+        <section class="panel">
+            <div class="panel-head"><h3>הרשמות לאימונים</h3><span class="muted small">כולל ביטולים</span></div>
+            {% if registrations %}
+                <div class="table-wrap">
+                    <table class="table">
+                        <thead><tr><th>תאריך</th><th>שעה</th><th>אימון</th><th>נרשם/ה ב-</th><th>תשלום</th><th>מצב</th></tr></thead>
+                        <tbody>
+                        {% for r in registrations %}
+                            <tr class="{{ 'is-muted' if r.Cancel_Time }}">
+                                <td class="nowrap">{{ r.Session_Date|weekday }}, {{ r.Session_Date|date }}</td>
+                                <td class="num">{{ r.Start_Time|hhmm }}</td>
+                                <td>{{ session_title(r, icon=True) }}</td>
+                                <td class="num small nowrap"><span class="ltr">{{ r.Registration_Time|datetime }}</span></td>
+                                <td class="num">{{ r.Paid|money if r.Is_Paid else 'ללא' }}</td>
+                                <td>{{ registration_badge(r) }}</td>
+                            </tr>
+                        {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <p class="muted">אין הרשמות.</p>
+            {% endif %}
+        </section>
+    </div>
+
+    <aside class="stack">
+        <section class="panel">
+            <h3>פרטים אישיים</h3>
+            <table class="table" style="margin-top: 8px">
+                <tbody>
+                    <tr><td class="muted small">ת.ז</td><td class="num">{{ trainee.Trainee_ID }}</td></tr>
+                    <tr><td class="muted small">דוא"ל</td><td><span class="ltr">{{ trainee.Email }}</span></td></tr>
+                    <tr><td class="muted small">טלפון</td><td class="num"><span class="ltr">{{ trainee.Phone }}</span></td></tr>
+                    <tr><td class="muted small">תאריך לידה</td><td class="num">{{ trainee.Bdate|date }}</td></tr>
+                    <tr><td class="muted small">כתובת</td><td>{{ trainee.Street }} {{ trainee.House_Number }}, {{ trainee.City }}</td></tr>
+                    <tr><td class="muted small">נרשם/ה למערכת</td><td class="num">{{ trainee.Registration_Date|date }}</td></tr>
+                </tbody>
+            </table>
+        </section>
+
+        <section class="panel">
+            <h3>רכישות מנוי</h3>
+            {% if status.periods %}
+                <table class="table" style="margin-top: 8px">
+                    <thead><tr><th>מסלול</th><th>תקופה</th><th>שולם</th></tr></thead>
+                    <tbody>
+                    {% for p in status.periods|reverse %}
+                        <tr>
+                            <td>{{ p.Plan_Name }}</td>
+                            <td class="num small nowrap">{{ p.Start_Date|date }}<br><span class="muted">עד</span> {{ p.Last_Day|date }}</td>
+                            <td class="num">{{ p.Amount_Paid|money }}</td>
+                        </tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            {% else %}
+                <p class="muted small" style="margin-top: 6px">אין רכישות.</p>
+            {% endif %}
+        </section>
+    </aside>
+</div>
+{% endblock %}

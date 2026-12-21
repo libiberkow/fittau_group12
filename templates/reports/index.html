@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% block title %}דוח מנהל{% endblock %}
+{% block head %}
+<div class="page-head">
+    <div>
+        <h1>דוח מנהל</h1>
+        <p>תמונת מצב של הסטודיו נכון להיום. אימון "שהתקיים" הוא אימון שמועד התחלתו עבר.</p>
+    </div>
+</div>
+{% endblock %}
+{% block content %}
+{% include "reports/_nav.html" %}
+
+<section class="panel">
+    <div class="panel-head"><h3>מנויים</h3></div>
+    <div class="stats">
+        <a class="stat" href="{{ url_for('manager.trainees', status='active') }}"><span class="value num">{{ kpis.active }}</span><span class="label">מנויים פעילים</span></a>
+        <a class="stat" href="{{ url_for('manager.trainees', status='inactive') }}"><span class="value num">{{ kpis.inactive }}</span><span class="label">מאושרים ללא מנוי בתוקף</span></a>
+        <a class="stat" href="{{ url_for('manager.approvals') }}"><span class="value num">{{ kpis.pending }}</span><span class="label">ממתינים לאישור</span></a>
+    </div>
+</section>
+
+<div class="grid grid-2">
+    <section class="panel">
+        <div class="panel-head"><h3>הרשמות</h3></div>
+        <div class="stats">
+            <div class="stat"><span class="value num">{{ regs.past_active }}</span><span class="label">לאימונים שהתקיימו</span></div>
+            <div class="stat"><span class="value num">{{ regs.future_active }}</span><span class="label">לאימונים עתידיים</span></div>
+            <div class="stat"><span class="value num">{{ regs.cancelled }}</span>
+                <span class="label">ביטולים ({{ (100 * regs.cancelled / regs.total)|round(1) if regs.total else 0 }}% מההרשמות)</span></div>
+        </div>
+    </section>
+    <section class="panel">
+        <div class="panel-head"><h3>תפוסה ממוצעת</h3><p>הרשמות פעילות מתוך המקסימום, באימונים שהתקיימו</p></div>
+        <div class="stats">
+            {% for o in occupancy %}
+                <div class="stat"><span class="value num">{{ o.Occupancy or 0 }}%</span><span class="label">אימונים {{ o.Kind }}ים ({{ o.Sessions }})</span></div>
+            {% else %}
+                <p class="muted">עדיין לא התקיימו אימונים.</p>
+            {% endfor %}
+        </div>
+    </section>
+</div>
+
+<section class="panel">
+    <div class="panel-head">
+        <h3>הכנסות</h3>
+        <p>מנויים לפי חודש הרכישה, אימונים מיוחדים לפי חודש ההרשמה</p>
+    </div>
+    <div class="stats" style="margin-bottom: 24px">
+        <div class="stat"><span class="value num">{{ income.subscriptions|money }}</span><span class="label">ממנויים</span></div>
+        <div class="stat"><span class="value num">{{ income.specials|money }}</span><span class="label">מתשלומים על אימונים מיוחדים</span></div>
+        <div class="stat"><span class="value num">{{ (income.subscriptions + income.specials)|money }}</span><span class="label">סך הכל</span></div>
+    </div>
+    <div class="table-wrap">
+        <table class="table">
+            <thead><tr><th>חודש</th><th>מנויים</th><th>אימונים מיוחדים</th><th>סך הכל</th><th></th></tr></thead>
+            <tbody>
+            {% for m in monthly %}
+                <tr>
+                    <td class="nowrap">{{ month_names[m.M] }} {{ m.Y }}</td>
+                    <td class="num">{{ m.Subscriptions|money }}</td>
+                    <td class="num">{{ m.Specials|money }}</td>
+                    <td class="num"><strong>{{ m.Total|money }}</strong></td>
+                    <td style="width: 30%"><div class="hbar"><span style="width: {{ m.Bar }}%"></span></div></td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+{% endblock %}
