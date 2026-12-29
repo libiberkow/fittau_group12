@@ -20,7 +20,7 @@
 ## 👋 About us
 
 We are second-year **Industrial Engineering and Management** students at **Tel Aviv University**.
-This project was built for the course *Database Systems Design* .
+This project was built for the course *Information Systems Engineering* .
 
 In Part A we designed the FITTAU database (ERD, schema and SQL reports).
 In Part B, this repository, we built a full web application on top of that database and deployed it to the cloud.
